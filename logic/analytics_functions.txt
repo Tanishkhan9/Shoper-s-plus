@@ -1,0 +1,215 @@
+# Analytics and Commission Functions
+# Add these to database.py
+
+def get_worker_performance(store_id=None, start_date=None, end_date=None):
+    """
+    Get worker performance metrics
+    Returns: [(user_id, username, sales_count, total_revenue), ...]
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    
+    query = """
+        SELECT u.id, u.username, COUNT(t.id) as sales_count, COALESCE(SUM(t.total_price), 0) as total_revenue
+        FROM users u
+        LEFT JOIN transactions t ON u.id = t.user_id
+        WHERE u.role IN ('worker', 'manager')
+    """
+    params = []
+    
+    if store_id:
+        query += " AND t.store_id = ?"
+        params.append(store_id)
+    
+    if start_date:
+        query += " AND t.sale_date >= ?"
+        params.append(start_date)
+    
+    if end_date:
+        query += " AND t.sale_date <= ?"
+        params.append(end_date)
+    
+    query += " GROUP BY u.id ORDER BY total_revenue DESC"
+    
+    cur.execute(query, params)
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+def get_worker_sales_history(user_id, start_date=None, end_date=None):
+    """
+    Get detailed sales history for a specific worker
+    Returns: [(sale_date, product_name, store_name, quantity, total_price), ...]
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    
+    query = """
+        SELECT t.sale_date, p.name, s.store_name, t.quantity, t.total_price
+        FROM transactions t
+        JOIN products p ON t.product_id = p.id
+        JOIN stores s ON t.store_id = s.id
+        WHERE t.user_id = ?
+    """
+    params = [user_id]
+    
+    if start_date:
+        query += " AND t.sale_date >= ?"
+        params.append(start_date)
+    
+    if end_date:
+        query += " AND t.sale_date <= ?"
+        params.append(end_date)
+    
+    query += " ORDER BY t.sale_date DESC"
+    
+    cur.execute(query, params)
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+def calculate_commission(user_id, start_date=None, end_date=None):
+    """
+    Calculate commission for a worker
+    Returns: (total_sales, commission_rate, commission_amount)
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    
+    # Get commission rate
+    cur.execute("SELECT rate_percentage FROM commission_rates WHERE user_id = ?", (user_id,))
+    rate_row = cur.fetchone()
+    rate = rate_row[0] if rate_row else 5.0
+    
+    # Get total sales
+    query = "SELECT COALESCE(SUM(total_price), 0) FROM transactions WHERE user_id = ?"
+    params = [user_id]
+    
+    if start_date:
+        query += " AND sale_date >= ?"
+        params.append(start_date)
+    
+    if end_date:
+        query += " AND sale_date <= ?"
+        params.append(end_date)
+    
+    cur.execute(query, params)
+    total_sales = cur.fetchone()[0]
+    
+    conn.close()
+    
+    commission = (total_sales * rate) / 100
+    return (total_sales, rate, commission)
+
+def get_commission_rate(user_id):
+    """Get commission rate for a user"""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT rate_percentage FROM commission_rates WHERE user_id = ?", (user_id,))
+    row = cur.fetchone()
+    conn.close()
+    return row[0] if row else 5.0
+
+def set_commission_rate(user_id, rate):
+    """Set commission rate for a user"""
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT OR REPLACE INTO commission_rates (user_id, rate_percentage, updated_at)
+        VALUES (?, ?, CURRENT_TIMESTAMP)
+    """, (user_id, rate))
+    conn.commit()
+    conn.close()
+    return True
+
+def get_sales_history(store_id=None, user_id=None, product_id=None, start_date=None, end_date=None):
+    """
+    Get detailed sales history with filters
+    Returns: [(sale_date, username, product_name, store_name, quantity, total_price), ...]
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    
+    query = """
+        SELECT t.sale_date, u.username, p.name, s.store_name, t.quantity, t.total_price
+        FROM transactions t
+        LEFT JOIN users u ON t.user_id = u.id
+        JOIN products p ON t.product_id = p.id
+        JOIN stores s ON t.store_id = s.id
+        WHERE 1=1
+    """
+    params = []
+    
+    if store_id:
+        query += " AND t.store_id = ?"
+        params.append(store_id)
+    
+    if user_id:
+        query += " AND t.user_id = ?"
+        params.append(user_id)
+    
+    if product_id:
+        query += " AND t.product_id = ?"
+        params.append(product_id)
+    
+    if start_date:
+        query += " AND t.sale_date >= ?"
+        params.append(start_date)
+    
+    if end_date:
+        query += " AND t.sale_date <= ?"
+        params.append(end_date)
+    
+    query += " ORDER BY t.sale_date DESC"
+    
+    cur.execute(query, params)
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+def get_key_metrics(store_id=None, start_date=None, end_date=None):
+    """
+    Get key business metrics
+    Returns: (total_revenue, total_sales, avg_sale_value, top_worker_name)
+    """
+    conn = get_connection()
+    cur = conn.cursor()
+    
+    # Base query with filters
+    where_clause = "WHERE 1=1"
+    params = []
+    
+    if store_id:
+        where_clause += " AND store_id = ?"
+        params.append(store_id)
+    
+    if start_date:
+        where_clause += " AND sale_date >= ?"
+        params.append(start_date)
+    
+    if end_date:
+        where_clause += " AND sale_date <= ?"
+        params.append(end_date)
+    
+    # Total revenue and sales count
+    cur.execute(f"SELECT COALESCE(SUM(total_price), 0), COUNT(*) FROM transactions {where_clause}", params)
+    total_revenue, total_sales = cur.fetchone()
+    
+    # Average sale value
+    avg_sale = total_revenue / total_sales if total_sales > 0 else 0
+    
+    # Top worker
+    cur.execute(f"""
+        SELECT u.username, SUM(t.total_price) as revenue
+        FROM transactions t
+        JOIN users u ON t.user_id = u.id
+        {where_clause} AND t.user_id IS NOT NULL
+        GROUP BY u.id
+        ORDER BY revenue DESC
+        LIMIT 1
+    """, params)
+    top_worker_row = cur.fetchone()
+    top_worker = top_worker_row[0] if top_worker_row else "N/A"
+    
+    conn.close()
+    return (total_revenue, total_sales, avg_sale, top_worker)

@@ -1,0 +1,123 @@
+/* Modern Dark Theme */
+QMainWindow, QDialog {
+    background-color: #2b2b2b;
+    color: #ffffff;
+}
+
+QWidget {
+    background-color: #2b2b2b;
+    color: #ffffff;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+}
+
+QLabel {
+    color: #e0e0e0;
+}
+
+/* Inputs */
+QLineEdit, QSpinBox, QComboBox {
+    background-color: #333;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 5px;
+    color: #fff;
+    selection-background-color: #4CAF50;
+}
+
+/* Buttons */
+QPushButton {
+    background-color: #3d3d3d;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 6px 12px;
+    color: #fff;
+}
+
+QPushButton:hover {
+    background-color: #4d4d4d;
+    border-color: #777;
+}
+
+QPushButton:pressed {
+    background-color: #2d2d2d;
+}
+
+/* Specific Buttons */
+QPushButton[text="Confirm Sale"] {
+    background-color: #2e7d32; /* Green for success action */
+    border: none;
+}
+QPushButton[text="Confirm Sale"]:hover {
+    background-color: #388e3c;
+}
+
+QPushButton[text="Delete Selected"] {
+    background-color: #c62828; /* Red for delete */
+    border: none;
+}
+QPushButton[text="Delete Selected"]:hover {
+    background-color: #d32f2f;
+}
+
+/* Tables */
+QTableWidget {
+    background-color: #333;
+    alternate-background-color: #3a3a3a;
+    color: #fff;
+    gridline-color: #555;
+    selection-background-color: #4CAF50;
+    selection-color: #fff;
+    border: 1px solid #555;
+}
+
+QHeaderView::section {
+    background-color: #444;
+    padding: 6px;
+    border: 1px solid #555;
+    color: #fff;
+    font-weight: bold;
+}
+
+/* Tabs */
+QTabWidget::pane {
+    border: 1px solid #555;
+    background-color: #2b2b2b;
+}
+
+QTabBar::tab {
+    background-color: #3d3d3d;
+    padding: 8px 20px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    color: #ccc;
+    margin-right: 2px;
+}
+
+QTabBar::tab:selected {
+    background-color: #2b2b2b;
+    color: #4CAF50;
+    border-bottom: 2px solid #4CAF50;
+    font-weight: bold;
+}
+
+QTabBar::tab:hover {
+    background-color: #444;
+    color: #fff;
+}
+
+/* Scrollbars */
+QScrollBar:vertical {
+    border: none;
+    background: #2b2b2b;
+    width: 10px;
+    margin: 0px;
+}
+QScrollBar::handle:vertical {
+    background: #555;
+    min-height: 20px;
+    border-radius: 5px;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}

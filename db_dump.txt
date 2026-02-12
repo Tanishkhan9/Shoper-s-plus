@@ -1,0 +1,32 @@
+--- DATABASE CONTENTS ---
+
+[ Table: products ]
+(Empty)
+
+[ Table: stores ]
+id | store_name       | city    | Branch
+----------------------------------------
+1  | Tech Store       | Delhi   | CP    
+2  | Mega Electronics | Noida   | Sec-18
+3  | Auto Hub         | Gurgaon | DLF   
+
+[ Table: inventory ]
+id | product_id | store_id | quantity
+-------------------------------------
+1  | 1          | 1        | 15      
+2  | 1          | 2        | 5       
+3  | 1          | 3        | 20      
+
+[ Table: users ]
+id | username             | password_hash                                                                                                                    | role    | email                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1  | admin                | 133a526ca212bb6dbd5e0d8ca115929d894556b9af12dc05c4064dc63bf97e557b92f776217b226188c26f499eac5f3afebd727dbfbdcbfdcfca9ac75df6ba75 | admin   | None                 
+2  | test_user_unique_123 | d8db52562c9d88aa81b64c2988ac2f7d1e380e70fc2fcce5a44677350ced1e55a16f580f2ee6ac16e93fa4a2efa337bbb99689c106c89c665bb610b054caf586 | user    | None                 
+3  | Tanish Khan          | 3989b6ed2bebe80567fe81ae5c186dd23decd5bdf3698c4ca00519608dc4709a583c60026b229cedfe6937462731c783471fae1314f09f452265a3f0d870e488 | user    | None                 
+4  | user_2459            | b79a73ceb07c93a82e1671e2a9c84ee3436c190a22e850879ce3ff82d64b3ee076ef64b0d8017e6a7afb5f2734a98511832f12afcde8fa9012e1e80b500d5c68 | manager | test_3263@example.com
+
+[ Table: transactions ]
+id | product_id | store_id | quantity | total_price | timestamp          
+-------------------------------------------------------------------------
+1  | 1          | 1        | 1        | 120000.0    | 2026-02-11 17:47:18
+2  | 1          | 1        | 1        | 120000.0    | 2026-02-11 17:48:27
